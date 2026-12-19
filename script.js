@@ -171,14 +171,65 @@
     moveNo();
   });
 
-  $("love-yes").addEventListener("click", function () {
+  var unlockAt = new Date(c.unlockAt).getTime();
+  var countdownTimer = null;
+  var savedKey = "birthday-said-yes";
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  function enterSite() {
+    clearInterval(countdownTimer);
     noBtn.remove();
     $("gate").hidden = true;
     $("site").hidden = false;
     document.title = c.headline + ", " + c.name + "!";
     window.scrollTo(0, 0);
     burst(180);
+  }
+
+  function renderCountdown() {
+    var left = unlockAt - Date.now();
+    if (left <= 0) {
+      enterSite();
+      return;
+    }
+    var total = Math.floor(left / 1000);
+    $("cd-days").textContent = String(Math.floor(total / 86400));
+    $("cd-hours").textContent = pad2(Math.floor((total % 86400) / 3600));
+    $("cd-minutes").textContent = pad2(Math.floor((total % 3600) / 60));
+    $("cd-seconds").textContent = pad2(total % 60);
+  }
+
+  function showCountdown() {
+    noBtn.remove();
+    $("gate-open").hidden = true;
+    $("gate-love").hidden = true;
+    $("gate-wait").hidden = false;
+    document.title = "Something special is coming";
+    renderCountdown();
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(renderCountdown, 1000);
+  }
+
+  $("wait-date").textContent = new Date(c.unlockAt).toLocaleString(undefined, {
+    day: "numeric", month: "long", hour: "numeric", minute: "2-digit"
   });
+
+  $("love-yes").addEventListener("click", function () {
+    try { localStorage.setItem(savedKey, "1"); } catch (e) {}
+    if (Date.now() >= unlockAt) enterSite();
+    else {
+      burst(120);
+      showCountdown();
+    }
+  });
+
+  var alreadyYes = false;
+  try { alreadyYes = localStorage.getItem(savedKey) === "1"; } catch (e) {}
+  if (alreadyYes) {
+    if (Date.now() >= unlockAt) enterSite();
+    else showCountdown();
+  }
 
   document.querySelectorAll(".game-tabs button").forEach(function (tab) {
     tab.addEventListener("click", function () {

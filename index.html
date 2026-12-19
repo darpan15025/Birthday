@@ -29,6 +29,18 @@
         <button type="button" class="btn ghost no-btn" id="love-no">No</button>
       </div>
     </div>
+    <div id="gate-wait" class="gate-card" hidden>
+      <div class="gate-icon" aria-hidden="true">🔒</div>
+      <p class="eyebrow">Good things take time</p>
+      <h1 class="gate-title">Your surprise is locked</h1>
+      <p class="gate-tease">It opens on <strong id="wait-date"></strong></p>
+      <div class="countdown" role="timer" aria-live="off">
+        <div class="cd-unit"><span id="cd-days">0</span><small>days</small></div>
+        <div class="cd-unit"><span id="cd-hours">00</span><small>hours</small></div>
+        <div class="cd-unit"><span id="cd-minutes">00</span><small>min</small></div>
+        <div class="cd-unit"><span id="cd-seconds">00</span><small>sec</small></div>
+      </div>
+    </div>
   </div>
 
   <div id="site" hidden>

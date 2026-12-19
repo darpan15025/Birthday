@@ -1,6 +1,7 @@
 window.BIRTHDAY = {
   name: "My Love",
   from: "Me",
+  unlockAt: "2026-12-25T00:00:00",
   headline: "Happy Birthday",
   subtitle: "Today is all about you.",
 

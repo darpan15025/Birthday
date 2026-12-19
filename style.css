@@ -195,6 +195,16 @@ h2 { font-family: "Dancing Script", cursive; font-size: clamp(2rem, 6vw, 3.2rem)
 .no-btn { touch-action: none; z-index: 70; }
 .no-btn:hover { transform: none; }
 
+.gate-card[hidden] { display: none; }
+.gate-tease strong { color: var(--gold); font-weight: 600; }
+.countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-top: 1.2rem; }
+.cd-unit {
+  background: rgba(28, 13, 36, 0.35); border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px; padding: 0.7rem 0.2rem;
+}
+.cd-unit span { display: block; font-size: clamp(1.5rem, 7vw, 2.2rem); font-weight: 600; color: var(--gold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cd-unit small { display: block; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+
 footer { text-align: center; padding: 2rem; opacity: 0.7; font-size: 0.85rem; }
 
 .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s, transform 0.8s; }
