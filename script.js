@@ -9,7 +9,7 @@
     return e;
   }
 
-  document.title = c.headline + ", " + c.name + "!";
+  document.title = "A surprise for you";
   $("headline").textContent = c.headline;
   $("name").textContent = c.name;
   $("subtitle").textContent = c.subtitle;
@@ -123,7 +123,105 @@
     if (open) burst(160);
   });
 
-  window.addEventListener("load", function () { setTimeout(function () { burst(160); }, 400); });
+  var teases = ["Nope.", "Try again.", "That button is shy.", "You know the answer.", "Yes is right there."];
+  var teaseCount = 0;
+  var noBtn = $("love-no");
+  var pointer = { x: -1000, y: -1000 };
+
+  window.addEventListener("pointermove", function (event) {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  });
+
+  function moveNo(event) {
+    if (event && typeof event.clientX === "number") {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    }
+    var pad = 12;
+    var rect = noBtn.getBoundingClientRect();
+    var maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+    var maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+    var x = pad;
+    var y = pad;
+    for (var attempt = 0; attempt < 12; attempt++) {
+      x = pad + Math.random() * (maxX - pad);
+      y = pad + Math.random() * (maxY - pad);
+      var clear = pointer.x < x - 28 || pointer.x > x + rect.width + 28 || pointer.y < y - 28 || pointer.y > y + rect.height + 28;
+      if (clear) break;
+    }
+    if (noBtn.parentNode !== document.body) document.body.appendChild(noBtn);
+    noBtn.style.position = "fixed";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    noBtn.style.margin = "0";
+    $("love-tease").textContent = teases[teaseCount % teases.length];
+    teaseCount++;
+  }
+
+  $("open-yes").addEventListener("click", function () {
+    $("gate-open").hidden = true;
+    $("gate-love").hidden = false;
+    $("love-yes").focus();
+  });
+
+  noBtn.addEventListener("mouseenter", moveNo);
+  noBtn.addEventListener("click", function (event) {
+    event.preventDefault();
+    moveNo();
+  });
+
+  var unlockAt = new Date(c.unlockAt).getTime();
+  var countdownTimer = null;
+  try { localStorage.removeItem("birthday-said-yes"); } catch (e) {}
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  function enterSite() {
+    clearInterval(countdownTimer);
+    noBtn.remove();
+    $("gate").hidden = true;
+    $("site").hidden = false;
+    document.title = c.headline + ", " + c.name + "!";
+    window.scrollTo(0, 0);
+    burst(180);
+  }
+
+  function renderCountdown() {
+    var left = unlockAt - Date.now();
+    if (left <= 0) {
+      enterSite();
+      return;
+    }
+    var total = Math.floor(left / 1000);
+    $("cd-days").textContent = String(Math.floor(total / 86400));
+    $("cd-hours").textContent = pad2(Math.floor((total % 86400) / 3600));
+    $("cd-minutes").textContent = pad2(Math.floor((total % 3600) / 60));
+    $("cd-seconds").textContent = pad2(total % 60);
+  }
+
+  function showCountdown() {
+    noBtn.remove();
+    $("gate-open").hidden = true;
+    $("gate-love").hidden = true;
+    $("gate-wait").hidden = false;
+    document.title = "Something special is coming";
+    renderCountdown();
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(renderCountdown, 1000);
+  }
+
+  $("wait-date").textContent = new Date(c.unlockAt).toLocaleString(undefined, {
+    day: "numeric", month: "long", hour: "numeric", minute: "2-digit"
+  });
+
+  $("love-yes").addEventListener("click", function () {
+    if (Date.now() >= unlockAt) enterSite();
+    else {
+      burst(120);
+      showCountdown();
+    }
+  });
 
   document.querySelectorAll(".game-tabs button").forEach(function (tab) {
     tab.addEventListener("click", function () {
